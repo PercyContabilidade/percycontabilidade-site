@@ -76,6 +76,9 @@ footer a{color:var(--ouro-claro)}footer .marca{display:inline-flex;align-items:c
 .calc input{width:100%;font-size:20px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
 .res{margin-top:16px;padding:14px 16px;border-radius:10px;font-size:18px;background:var(--papel);border-left:6px solid var(--ouro)}
 .res.alerta{border-left-color:#b3261e}
+.proximo{max-width:560px;margin:22px auto 0;padding:18px;border-radius:12px;background:#fff;border:2px solid var(--ouro);text-align:left}
+.proximo .btn{margin-top:12px}
+.proximo .pq{margin:0;font-size:17px;color:#2a1a20}
 table.regra{width:100%;border-collapse:collapse;font-size:17px;background:#fff}
 table.regra td,table.regra th{border:1px solid var(--linha);padding:10px;text-align:left;vertical-align:top}
 table.regra th{background:var(--ouro-claro);font-family:"Segoe UI",sans-serif;color:var(--vinho)}
@@ -130,7 +133,12 @@ table.regra th{background:var(--ouro-claro);font-family:"Segoe UI",sans-serif;co
       <input id="prev" inputmode="decimal" placeholder="Ex.: 20000">
       <div id="res" class="res">Preencha os campos para ver o resultado.</div>
     </div>
-    <p style="margin:26px 0 0"><a class="btn" href="https://wa.me/5521985518475?text=Ol%C3%A1!%20Quero%20o%20Raio-X%20do%20teto%20do%20MEI" target="_blank" rel="noopener">Quero o Raio-X do teto no WhatsApp</a></p>
+    <div id="proximo" class="proximo" hidden>
+      <p class="pq"><strong>Próximo passo:</strong> a calculadora é uma estimativa. O <strong>Raio-X MEI</strong> confere o seu CNPJ em fonte oficial (DAS, declaração anual, dívida ativa, limite e perdão da lei nova) e mostra o que fazer agora. <strong>R$ 50</strong>, que viram crédito se você contratar um serviço.</p>
+      <a id="ctaRaioX" class="btn" href="https://wa.me/5521979667707?text=RAIO-X" target="_blank" rel="noopener">Quero o meu RAIO-X no WhatsApp</a>
+      <p class="pq" style="margin-top:10px;font-size:15px">O WhatsApp abre com a palavra RAIO-X pronta. É só enviar.</p>
+    </div>
+    <p id="ctaFixo" style="margin:26px 0 0"><a class="btn" href="https://wa.me/5521979667707?text=RAIO-X" target="_blank" rel="noopener">Quero o meu RAIO-X no WhatsApp</a></p>
   </div>
 </section>
 
@@ -164,7 +172,8 @@ function n(id){var v=(document.getElementById(id).value||"").replace(/\./g,"").r
 function brl(x){return x.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 function calc(){
   var f=n("fat"),m=Math.min(12,Math.max(1,Math.round(n("meses")||12))),p=n("prev"),r=document.getElementById("res");
-  if(!f&&!p){r.className="res";r.textContent="Preencha os campos para ver o resultado.";return}
+  var bx=document.getElementById("proximo"),fx=document.getElementById("ctaFixo"),cta=document.getElementById("ctaRaioX");
+  if(!f&&!p){r.className="res";r.textContent="Preencha os campos para ver o resultado.";bx.hidden=true;fx.hidden=false;return}
   var lim=6750*m,t=f+p,teto20=lim*1.2,folga=lim-f;
   var txt="Seu limite em 2026: <b>"+brl(lim)+"</b>. Com a previsão, o ano fecha em <b>"+brl(t)+"</b>. ";
   if(t<=lim){r.className="res";txt+="Dentro do limite. Ainda cabem cerca de <b>"+brl(lim-t)+"</b> até dezembro."}
@@ -172,6 +181,9 @@ function calc(){
   else{r.className="res alerta";txt+="Passa do limite em mais de 20%: o desenquadramento voltaria a janeiro deste ano. Fale com a gente antes de dezembro."}
   if(folga<0&&t>lim){txt+=" (Você já passou do limite com o que faturou até hoje.)"}
   r.innerHTML=txt;
+  var faixa=t<=lim?"dentro do limite":(t<=teto20?"passa até 20%":"passa mais de 20%");
+  cta.href="https://wa.me/5521979667707?text="+encodeURIComponent("RAIO-X (calculadora do teto: "+faixa+")");
+  bx.hidden=false;fx.hidden=true;
 }
 ["fat","meses","prev"].forEach(function(id){document.getElementById(id).addEventListener("input",calc)});
 </script>
